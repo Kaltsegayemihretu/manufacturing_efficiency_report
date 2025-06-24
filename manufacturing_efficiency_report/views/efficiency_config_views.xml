@@ -1,0 +1,169 @@
+<odoo>
+    <record id="work_order_report_config_form" model="ir.ui.view">
+        <field name="name">work.order.report.config.form</field>
+        <field name="model">work.order.report.config</field>
+        <field name="arch" type="xml">
+            <form string="Work Order Report Configuration">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state in ('confirmed', 'done', 'cancel')" />
+                    <button name="action_done" string="Mark as Done" type="object" class="btn-primary" invisible="state != 'confirmed'" />
+                    <button name="action_restore" string="Restore to Draft" type="object" class="btn-secondary" invisible="state not in ('confirmed', 'cancel')" />
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-danger" invisible="state in ('done', 'cancel')" />
+                    <field name="state" widget="statusbar" options="{'clickable': False}" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="bom_id"/> 
+                        <field name="product_qty"/>
+                        <field name="company_id"/> 
+                    </group>
+                    <notebook>
+                        <page string="Components">
+                            <field name="component_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="planned_qty"/> 
+                                    <field name="product_uom_id"/> 
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Byproducts">
+                            <field name="byproduct_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="planned_qty"/> 
+                                    <field name="product_uom_id"/> 
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Loom Plan">
+                            <field name="loom_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="description_id"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="unit_measure"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Cutting Plan">
+                            <field name="cutting_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="description_id"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="unit_measure"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Stitching Plan">
+                            <field name="stitching_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="description_id"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="unit_measure"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Printing Plan">
+                            <field name="printing_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="description_id"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="unit_measure"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Packing Plan">
+                            <field name="packing_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="description_id"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="unit_measure"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="work_order_report_config_tree" model="ir.ui.view">
+        <field name="name">work.order.report.config.tree</field>
+        <field name="model">work.order.report.config</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/> 
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_work_order_report_config" model="ir.actions.act_window">
+        <field name="name">Work Order Report Configurations</field>
+        <field name="res_model">work.order.report.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Create a new work order report configuration.
+            </p>
+        </field>
+    </record>
+
+    <record id="plan_description_config_form" model="ir.ui.view">
+        <field name="name">plan.description.config.form</field>
+        <field name="model">plan.description.config</field>
+        <field name="arch" type="xml">
+            <form string="Plan Description Configuration">
+                <sheet>
+                    <group>
+                        <field name="workcenter_type"/>
+                        <field name="description"/>
+                        <field name="uom_id"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="plan_description_config_tree" model="ir.ui.view">
+        <field name="name">plan.description.config.tree</field>
+        <field name="model">plan.description.config</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="workcenter_type"/>
+                <field name="description"/>
+                <field name="uom_id"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_plan_description_config" model="ir.actions.act_window">
+        <field name="name">Plan Description Configurations</field>
+        <field name="res_model">plan.description.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Create a new plan description for workcenter activities.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_plan_description_config"
+              name="Plan Descriptions"
+              parent="mrp.menu_mrp_configuration"
+              action="action_plan_description_config"
+              sequence="11"/>
+
+    <menuitem id="menu_work_order_report_config"
+              name="Efficiency Configurations"
+              parent="mrp.menu_mrp_configuration"
+              action="action_work_order_report_config"
+              sequence="10"/>
+</odoo>

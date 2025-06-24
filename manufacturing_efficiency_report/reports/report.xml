@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <report
+    id="action_efficiency_report"
+    string="Efficiency Report"
+    model="work.order.report.config"
+    report_type="qweb-pdf"
+    name="manufacturing_efficiency.efficiency_report"
+    file="manufacturing_efficiency.efficiency_report"
+    print_report_name="'Efficiency Report - %s' % (object.name)"
+  />
+</odoo>

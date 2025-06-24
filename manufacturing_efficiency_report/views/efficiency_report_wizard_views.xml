@@ -1,0 +1,14 @@
+<odoo>
+  <!-- Top-level 'Report' menu under Manufacturing -->
+  <menuitem id="menu_efficiency_report_root"
+            name="Report"
+            parent="mrp.menu_mrp_root"
+            sequence="80"/>
+
+  <!-- Link to Report Config List -->
+  <menuitem id="menu_efficiency_report_config"
+            name="Efficiency Report Configs"
+            parent="menu_efficiency_report_root"
+            action="action_work_order_report_config"
+            sequence="10"/>
+</odoo>

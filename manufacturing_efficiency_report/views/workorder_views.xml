@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workorder_form_view_inherit_efficiency" model="ir.ui.view">
+        <field name="name">mrp.workorder.form.inherit.efficiency</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='workcenter_id']" position="before">
+
+                    <field name="report_config_id" readonly="1"/>
+                <field name="visible_tab" invisible="1"/>
+            </xpath>
+            
+    <xpath expr="//field[@name='workcenter_id']" position="after">
+    <group string="Efficiency Metrics" class="oe_form_field">
+        <field name="component_efficiency" string="Component Efficiency" widget="percentage" readonly="1" invisible="component_efficiency &lt; 0" options="{'color': {'field': 'component_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="byproduct_efficiency" string="Byproduct Efficiency" widget="percentage" readonly="1" invisible="byproduct_efficiency &lt; 0" options="{'color': {'field': 'byproduct_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="loom_efficiency" string="Loom Efficiency" widget="percentage" readonly="1" invisible="loom_efficiency &lt; 0 or visible_tab != 'loom'" options="{'color': {'field': 'loom_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="cutting_efficiency" string="Cutting Efficiency" widget="percentage" readonly="1" invisible="cutting_efficiency &lt; 0 or visible_tab != 'cutting'" options="{'color': {'field': 'cutting_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="stitching_efficiency" string="Stitching Efficiency" widget="percentage" readonly="1" invisible="stitching_efficiency &lt; 0 or visible_tab != 'stitching'" options="{'color': {'field': 'stitching_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="printing_efficiency" string="Printing Efficiency" widget="percentage" readonly="1" invisible="printing_efficiency &lt; 0 or visible_tab != 'printing'" options="{'color': {'field': 'printing_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="packing_efficiency" string="Packing Efficiency" widget="percentage" readonly="1" invisible="packing_efficiency &lt; 0 or visible_tab != 'packing'" options="{'color': {'field': 'packing_efficiency', 'ranges': {'0-50': 'text-danger', '50-80': 'text-warning', '80-100': 'text-success'}}}" />
+        <field name="downtime_efficiency_impact" string="Downtime Impact" widget="percentage" readonly="1" invisible="downtime_efficiency_impact &lt; 0" options="{'color': {'field': 'downtime_efficiency_impact', 'ranges': {'0-20': 'text-success', '20-50': 'text-warning', '50-100': 'text-danger'}}}" />
+        <field name="overall_efficiency" string="Overall Efficiency" widget="percentage" readonly="1" invisible="overall_efficiency &lt; 0" options="{ 'color': {'field': 'overall_efficiency', 'ranges': {'0-50': 'bg-danger', '50-80': 'bg-warning', '80-100': 'bg-success'}}}"  />
+    </group>
+</xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Components" invisible="not component_line_ids">
+                    <field name="component_line_ids">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Byproducts" invisible="not byproduct_line_ids">
+                    <field name="byproduct_line_ids">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Loom Plan" invisible="visible_tab != 'loom' or not plan_line_ids">
+                    <field name="plan_line_ids" domain="[('section_type', '=', 'loom')]">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Cutting Plan" invisible="visible_tab != 'cutting' or not plan_line_ids">
+                    <field name="plan_line_ids" domain="[('section_type', '=', 'cutting')]">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Stitching Plan" invisible="visible_tab != 'stitching' or not plan_line_ids">
+                    <field name="plan_line_ids" domain="[('section_type', '=', 'stitching')]">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Printing Plan" invisible="visible_tab != 'printing' or not plan_line_ids">
+                    <field name="plan_line_ids" domain="[('section_type', '=', 'printing')]">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Packing Plan" invisible="visible_tab != 'packing' or not plan_line_ids">
+                    <field name="plan_line_ids" domain="[('section_type', '=', 'packing')]">
+                        <tree editable="bottom">
+                            <field name="description"/>
+                            <field name="planned_quantity"/>
+                            <field name="actual_quantity"/>
+                            <field name="uom_id"/>
+                            <field name="efficiency" widget="percentage"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Downtime">
+                    <group>
+                        <field name="downtime_reason"/>
+                        <field name="downtime_reason_other" invisible="downtime_reason != 'other'"/>
+                        <field name="downtime_duration"/>
+                        <button name="action_log_downtime" type="object" string="Log Downtime"/>
+                    </group>
+                    <field name="downtime_ids">
+                        <tree>
+                            <field name="reason"/>
+                            <field name="reason_other"/>
+                            <field name="duration"/>
+                            <field name="lost_output_finished"/>
+                            <field name="lost_output_byproduct"/>
+                            <field name="lost_output_plan"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="notes"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

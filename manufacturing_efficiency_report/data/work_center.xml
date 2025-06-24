@@ -1,0 +1,187 @@
+<odoo>
+    <data noupdate="0">
+        <record id="workcenter_tape_plant" model="mrp.workcenter">
+            <field name="name">tape_plant</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">TP</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+        <record id="workcenter_loom" model="mrp.workcenter">
+            <field name="name">loom</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">LM</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+        <record id="workcenter_cutting" model="mrp.workcenter">
+            <field name="name">cutting</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">CT</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+        <record id="workcenter_stitching" model="mrp.workcenter">
+            <field name="name">stitching</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">ST</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+        <record id="workcenter_printing" model="mrp.workcenter">
+            <field name="name">printing</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">PR</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+        <record id="workcenter_packing" model="mrp.workcenter">
+            <field name="name">packing</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="code">PK</field>
+            <field name="default_capacity">1.0</field>
+            <field name="time_efficiency">100.0</field>
+            <field name="resource_calendar_id" ref="resource.resource_calendar_std"/>
+            <field name="costs_hour">50.0</field>
+            <field name="oee_target">85.0</field>
+            <field name="time_start">5.0</field>
+            <field name="time_stop">5.0</field>
+        </record>
+
+
+
+<!-- Descriptions of items in the production section -->
+ 
+    <record id="plan_description_loom_1" model="plan.description.config">
+        <field name="workcenter_type">loom</field>
+        <field name="description">72-Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_loom_2" model="plan.description.config">
+        <field name="workcenter_type">loom</field>
+        <field name="description">61-Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_loom_3" model="plan.description.config">
+        <field name="workcenter_type">loom</field>
+        <field name="description">hesian</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+
+    <!-- Cutting Records -->
+    <record id="plan_description_cutting_1" model="plan.description.config">
+        <field name="workcenter_type">cutting</field>
+        <field name="description">72 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_cutting_2" model="plan.description.config">
+        <field name="workcenter_type">cutting</field>
+        <field name="description">61 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_cutting_3" model="plan.description.config">
+        <field name="workcenter_type">cutting</field>
+        <field name="description">Fabric Waste (kg)</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+
+    <!-- Stitching Records -->
+    <record id="plan_description_stitching_1" model="plan.description.config">
+        <field name="workcenter_type">stitching</field>
+        <field name="description">72 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_stitching_2" model="plan.description.config">
+        <field name="workcenter_type">stitching</field>
+        <field name="description">61 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_stitching_3" model="plan.description.config">
+        <field name="workcenter_type">stitching</field>
+        <field name="description">Other Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+
+    <!-- Printing Records -->
+    <record id="plan_description_printing_1" model="plan.description.config">
+        <field name="workcenter_type">printing</field>
+        <field name="description">72 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_printing_2" model="plan.description.config">
+        <field name="workcenter_type">printing</field>
+        <field name="description">61 Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_printing_3" model="plan.description.config">
+        <field name="workcenter_type">printing</field>
+        <field name="description">Output per Hour</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+
+    <!-- Packing Records -->
+    <record id="plan_description_packing_1" model="plan.description.config">
+        <field name="workcenter_type">packing</field>
+        <field name="description">A-Grade 72Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_packing_2" model="plan.description.config">
+        <field name="workcenter_type">packing</field>
+        <field name="description">A-Grade 61Base</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+    <record id="plan_description_packing_3" model="plan.description.config">
+        <field name="workcenter_type">packing</field>
+        <field name="description">Total Production</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="active">True</field>
+    </record>
+
+
+
+
+
+
+
+    </data>
+
+</odoo>

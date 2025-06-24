@@ -1,0 +1,236 @@
+<odoo>
+    <template id="efficiency_report_template">
+        <t t-call="web.html_container">
+            <t t-if="not docs or not has_data">
+                <t t-call="web.external_layout">
+                    <div class="page" style="text-align: center; padding: 50px;">
+                        <h1 style="color: #c0392b; font-size: 24pt;">No Data Available</h1>
+                        <p style="font-size: 14pt; color: #7f8c8d;">
+                            <t t-esc="error_message or 'No data found for the selected period, workcenters, or configurations.'"/>
+                        </p>
+                        <p style="font-size: 12pt; color: #7f8c8d;">Please check the date range, workcenter selection, or ensure workorders exist.</p>
+                        <p style="font-size: 10pt; color: #7f8c8d; margin-top: 50px;">
+                            Generated on <t t-esc="datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+            <t t-else="">
+                <t t-foreach="docs" t-as="config">
+                    <t t-call="web.external_layout">
+                        <!-- Cover Page -->
+                        <div class="page" style="text-align: center; padding: 50px;">
+                            <h1 style="color: #2c3e50; font-size: 24pt;">Manufacturing Efficiency Report</h1>
+                            <h3 t-field="config.name" style="color: #34495e; font-size: 18pt;"/>
+                            <p style="font-size: 12pt;">Period: <t t-esc="date_from"/> to <t t-esc="date_to"/></p>
+                            <p style="font-size: 12pt;">Report Type: <t t-esc="report_type.capitalize()"/></p>
+                            <t t-if="workcenter_ids">
+                                <t t-set="workcenter_names" t-value="', '.join(env['mrp.workcenter'].browse(workcenter_ids).mapped('name'))"/>
+                                <p style="font-size: 12pt;">Workcenters: <t t-esc="workcenter_names"/></p>
+                            </t>
+                            <t t-else="">
+                                <p style="font-size: 12pt;">Workcenters: All</p>
+                            </t>
+                            <p style="font-size: 10pt; color: #7f8c8d; margin-top: 50px;">
+                                Generated on <t t-esc="datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+                            </p>
+                        </div>
+
+                        <!-- Summary Page -->
+                        <div class="page">
+                            <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px;">Report Summary</h2>
+                            <t t-set="wc_data_finished" t-value="get_workcenter_data(config, date_from, date_to, 'finished', workcenter_ids)"/>
+                            <t t-set="wc_data_byproduct" t-value="get_workcenter_data(config, date_from, date_to, 'byproduct', workcenter_ids)"/>
+                            <t t-if="wc_data_finished or wc_data_byproduct">
+                                <table class="table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                                    <tr style="background-color: #ecf0f1;">
+                                        <th style="padding: 8px; border: 1px solid #bdc3c7;">Metric</th>
+                                        <th style="padding: 8px; border: 1px solid #bdc3c7;">Finished Product</th>
+                                        <th style="padding: 8px; border: 1px solid #bdc3c7;">By-Product</th>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">Average Efficiency (%)</td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['efficiency'] for wc in wc_data_finished) / len(wc_data_finished), 2) if wc_data_finished else 'N/A'"/>
+                                        </td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['efficiency'] for wc in wc_data_byproduct) / len(wc_data_byproduct), 2) if wc_data_byproduct else 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">Total Downtime (Hours)</td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['downtime'] for wc in wc_data_finished), 2) if wc_data_finished else 'N/A'"/>
+                                        </td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['downtime'] for wc in wc_data_byproduct), 2) if wc_data_byproduct else 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">Total Lost Output</td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['lost_output'] for wc in wc_data_finished), 2) if wc_data_finished else 'N/A'"/>
+                                        </td>
+                                        <td style="padding: 8px; border: 1px solid #bdc3c7;">
+                                            <t t-esc="round(sum(wc['lost_output'] for wc in wc_data_byproduct), 2) if wc_data_byproduct else 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <p style="color: #7f8c8d; font-style: italic;">No summary data available for this period.</p>
+                            </t>
+                        </div>
+
+                        <!-- Detailed Sections -->
+                        <div class="page">
+                            <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px;">Workcenter Data</h2>
+                            <t t-foreach="['Finished Product', 'By-Product']" t-as="product_type">
+                                <h4 style="color: #34495e; margin-top: 20px;" t-esc="product_type"/>
+                                <t t-set="wc_data" t-value="get_workcenter_data(config, date_from, date_to, 'finished' if product_type == 'Finished Product' else 'byproduct', workcenter_ids)"/>
+                                <t t-if="wc_data">
+                                    <table class="table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                                        <thead>
+                                            <tr style="background-color: #3498db; color: white;">
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Workcenter</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Planned</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Actual</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Efficiency (%)</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Downtime (Hours)</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Lost Output</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="wc_data" t-as="unit">
+                                                <tr style="background-color: #f9f9f9;">
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['workcenter']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['planned']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['actual']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['efficiency']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['downtime']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="unit['lost_output']"/>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p style="color: #7f8c8d; font-style: italic;">No workcenter data available for <t t-esc="product_type"/>.</p>
+                                </t>
+                            </t>
+
+                            <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-top: 30px;">Component and Byproduct Efficiency</h2>
+                            <t t-set="comp_data" t-value="get_component_efficiency(config, date_from, date_to, workcenter_ids)"/>
+                            <t t-set="byp_data" t-value="get_byproduct_efficiency(config, date_from, date_to, workcenter_ids)"/>
+                            <t t-if="comp_data or byp_data">
+                                <table class="table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                                    <thead>
+                                        <tr style="background-color: #3498db; color: white;">
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Product</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Type</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Planned</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Actual</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Efficiency (%)</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">UoM</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="comp_data" t-as="comp">
+                                            <tr style="background-color: #f9f9f9;">
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="comp['product']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;">Finished Product</td>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="comp['planned']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="comp['actual']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="comp['efficiency']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="comp['uom']"/>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="byp_data" t-as="byp">
+                                            <tr style="background-color: #f9f9f9;">
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="byp['product']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;">By-Product</td>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="byp['planned']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="byp['actual']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="byp['efficiency']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="byp['uom']"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <p style="color: #7f8c8d; font-style: italic;">No component or byproduct data available.</p>
+                            </t>
+
+                            <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-top: 30px;">Downtime Analysis</h2>
+                            <t t-set="downtime_data" t-value="get_downtime_summary(config, date_from, date_to, workcenter_ids)"/>
+                            <t t-if="downtime_data">
+                                <table class="table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                                    <thead>
+                                        <tr style="background-color: #3498db; color: white;">
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Reason</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Product Type</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Count</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Duration (Hours)</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Workorders Affected</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Lost Output</th>
+                                            <th style="padding: 8px; border: 1px solid #bdc3c7;">Recurrence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="downtime_data" t-as="dt">
+                                            <tr style="background-color: #f9f9f9;">
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['reason']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['product_type']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['count']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['duration']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['workorder_count']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['lost_output']"/>
+                                                <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="dt['recurrence']"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <p style="color: #7f8c8d; font-style: italic;">No downtime data available for this period.</p>
+                            </t>
+
+                            <t t-if="report_type in ['weekly', 'monthly']">
+                                <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-top: 30px;">Trend Analysis</h2>
+                                <t t-set="trend_data" t-value="get_trend_data(config, date_from, date_to, workcenter_ids)"/>
+                                <t t-if="trend_data">
+                                    <table class="table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                                        <thead>
+                                            <tr style="background-color: #3498db; color: white;">
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Date</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Workcenter</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Product Type</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Efficiency (%)</th>
+                                                <th style="padding: 8px; border: 1px solid #bdc3c7;">Downtime (Hours)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="trend_data" t-as="trend">
+                                                <tr style="background-color: #f9f9f9;">
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="trend['date']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="trend['workcenter']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="trend['product_type']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="trend['efficiency']"/>
+                                                    <td style="padding: 8px; border: 1px solid #bdc3c7;" t-esc="trend['downtime']"/>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p style="color: #7f8c8d; font-style: italic;">No trend data available.</p>
+                                </t>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

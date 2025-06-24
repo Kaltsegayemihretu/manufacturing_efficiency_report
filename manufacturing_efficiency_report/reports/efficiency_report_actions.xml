@@ -1,0 +1,21 @@
+<odoo>
+    <record id="action_efficiency_report_pdf" model="ir.actions.report">
+        <field name="name">Efficiency Report (PDF)</field>
+        <field name="model">work.order.report.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">manufacturing_efficiency_report.efficiency_report_template</field>
+        <field name="report_file">manufacturing_efficiency_report.efficiency_report_template</field>
+        <field name="binding_model_id" ref="model_work_order_report_config"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_efficiency_report_xlsx" model="ir.actions.report">
+        <field name="name">Efficiency Report (XLSX)</field>
+        <field name="model">work.order.report.config</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">manufacturing_efficiency_report.efficiency_report</field>
+        <field name="report_file">manufacturing_efficiency_report.efficiency_report</field>
+        <field name="binding_model_id" ref="model_work_order_report_config"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

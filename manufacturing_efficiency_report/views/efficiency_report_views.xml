@@ -1,0 +1,45 @@
+<odoo>
+  <!-- 🆕 Top-Level Menu: 'Report' under Manufacturing -->
+  <menuitem id="menu_efficiency_report_root"
+            name="Report"
+            parent="mrp.menu_mrp_root"
+            sequence="80"/>
+
+  <!-- View: Efficiency Dashboard Form -->
+  <record id="view_efficiency_dashboard" model="ir.ui.view">
+    <field name="name">efficiency.dashboard</field>
+    <field name="model">work.order.report.config</field>
+    <field name="arch" type="xml">
+      <form string="Efficiency Dashboard">
+        <group>
+          <field name="name"/>
+          <field name="start_date"/>
+          <field name="end_date"/>
+        </group>
+        <group>
+          <label string="KPI Overview"/>
+          <div>
+            <field name="component_ids" widget="statinfo" string="Component Plan"/>
+            <field name="byproduct_ids" widget="statinfo" string="Byproduct Plan"/>
+          </div>
+        </group>
+      </form>
+    </field>
+  </record>
+
+  <!-- Action: Open the dashboard -->
+  <record id="action_efficiency_dashboard" model="ir.actions.act_window">
+    <field name="name">Efficiency Dashboard</field>
+    <field name="res_model">work.order.report.config</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_efficiency_dashboard"/>
+    <field name="target">inline</field>
+  </record>
+
+  <!-- 🛠️ Menu: Now placed under 'Report' -->
+  <menuitem id="menu_efficiency_dashboard"
+            name="Efficiency Dashboard"
+            parent="menu_efficiency_report_root"
+            action="action_efficiency_dashboard"
+            sequence="10"/>
+</odoo>
